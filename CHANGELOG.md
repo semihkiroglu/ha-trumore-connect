@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.2.2] - 2026-12-26
+
+### Changed
+- Vehicle selection in the config flow now always lists every non-deleted
+  vehicle on the account. `isActive` only marks the app's currently selected
+  vehicle, so 0.2.1's "prefer isActive, else all" could hide other vehicles.
+
 ## [0.2.1] - 2026-12-26
 
 ### Fixed
