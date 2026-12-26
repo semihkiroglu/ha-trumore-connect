@@ -105,12 +105,19 @@ payment (Paycell/Turkcell tokenization), appstore (TruStore) — omitted here.
   appointment at Çekmeköy Servis & Teslimat Merkezi (2026-12-03).
 - `GET /integration/api/v1/ServiceAppointments/user-vins` → 200, the vehicle row.
 - `GET /integration/api/v1/ServiceAppointments/tur/work-types` → 200, 4 types.
-- `GET /integration/api/v1/ServiceAppointments/tur` → 400 without query params.
+- `GET /integration/api/v1/ServiceAppointments/tur` → 400; with `?vin=` → 200
+  empty list (no service appointments for this car).
 - `GET /integration/api/v1/Notifications/all` → 200, app notification list.
-- `GET /navigation-api…/weather/api/v1/Observation/GetCarObservation?vin=` → 400
-  (route exists; parameters unresolved).
-- `GET /navigation-api…/parking/api/VehicleLocation?vin=` → 200 `[]` (empty list
-  for this car / no parked record).
+- `GET /navigation-api…/weather/api/v1/Observation/GetCarObservation` → 400
+  unless `latitude`+`longitude` are sent (not `vin`); with the car's live
+  coordinates → 500 `NullReferenceException` (server-side, unresolved).
+- `GET /navigation-api…/parking/api/VehicleLocation` → 200 `[]` with `vin`,
+  `vinNumber`, `plateNumber`, `plate`, `vehicleId`, or no params.
+- `GET /tva-api…/smart-access/api/v1/Certificates/GetAllCertificates` → 400
+  needs `phonePublicKey` (the phone's key-store public key — not available to
+  an HA integration).
+- `/WorkOrder` (service history) → 404 on tva-api `/WorkOrder` and superapp
+  `/integration/api/v1/WorkOrder`; the correct host/path is unresolved.
 - `GET /tva-api…/info/api/v1/DriveExperience` → 404 on tva/nav/superapp hosts.
 
 ## Unverified
