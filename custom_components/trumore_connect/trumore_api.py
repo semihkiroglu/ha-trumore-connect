@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
+import logging
 import re
 import secrets
 import time
@@ -20,6 +22,8 @@ from .const import (
     VEHICLE_INFO_URL,
     VEHICLES_URL,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class TrumoreAuthError(Exception):
@@ -190,6 +194,12 @@ class TrumoreClient:
 
     async def vehicles(self) -> list[dict[str, Any]]:
         data = await self._get_json(VEHICLES_URL)
+        # TRUMORE_DEBUG: temporary diagnostics for the no_vehicle config-flow error
+        _LOGGER.warning(
+            "TRUMORE_DEBUG vehicles raw (%s): %s",
+            type(data).__name__,
+            json.dumps(data, ensure_ascii=False)[:8000],
+        )
         return data if isinstance(data, list) else []
 
     async def vehicle_info(self, vin: str) -> dict[str, Any]:
