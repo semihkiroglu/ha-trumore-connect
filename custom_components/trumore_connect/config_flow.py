@@ -111,9 +111,10 @@ class TrumoreConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 client = await self._validate(user_input["username"], user_input["password"])
-                self._vehicles = [
-                    v for v in await client.vehicles() if v.get("isActive") and not v.get("isDeleted")
-                ]
+                usable = [v for v in await client.vehicles() if not v.get("isDeleted")]
+                # prefer the account's active vehicle, but fall back to every non-deleted one
+                active = [v for v in usable if v.get("isActive")]
+                self._vehicles = active or usable
             except TrumoreAuthError:
                 errors["base"] = "invalid_auth"
             except (TrumoreApiError, aiohttp.ClientError):
