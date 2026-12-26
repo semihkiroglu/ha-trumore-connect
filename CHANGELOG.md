@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.2.1] - 2026-12-26
+
+### Fixed
+- Setup no longer fails with "No active vehicle found" when the account's
+  vehicle is listed with `isActive: false`: the active vehicle is preferred
+  when one exists, otherwise every non-deleted vehicle is offered. (Togg's
+  `/v/api/Vehicles` can return a single, non-deleted vehicle without the
+  `isActive` flag.)
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
