@@ -58,6 +58,9 @@
       "battery_energy": {
         "name": "Battery Energy"
       },
+      "data_volume": {
+        "name": "Cellular Data Volume"
+      },
       "data_timestamp": {
         "name": "Data Timestamp"
       },

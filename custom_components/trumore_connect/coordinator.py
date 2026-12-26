@@ -78,9 +78,18 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             new_data = {**self.config_entry.data, "token_state": state}
             self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
         data = self.client.extract(info)
+        await self._async_data_volume(data)
         await self._async_warranty_status(data)
         await self._async_climate_status(data)
         return data
+
+    async def _async_data_volume(self, data: dict) -> None:
+        """Merge the monthly cellular data volume; failures leave telemetry intact."""
+        try:
+            payload = await self.client.data_volume(self.config_entry.data[CONF_VIN])
+            data.update(self.client.extract_data_volume(payload))
+        except Exception as err:  # noqa: BLE001  (keep telemetry alive)
+            _LOGGER.debug("data volume unavailable: %s", err)
 
     async def _async_warranty_status(self, data: dict) -> None:
         """Merge warranty fields; fetched on first refresh and once a day.

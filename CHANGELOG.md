@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- `sensor.<model>_cellular_data_volume` — the monthly cellular data value the
+  Trumore app shows on the Smart Device screen ("Aylık Hücresel Bağlantı"),
+  fetched from `/info/api/v1/data-volume`; the raw payload and the
+  `dataVolume` value from VehicleInfo are attributes.
+- `trumore_connect.api_probe` service — authenticated read-only GET against
+  allowlisted Togg API hosts, returning the raw JSON response. Used to map and
+  verify API endpoints before dedicated entities exist.
+- `docs/api-map.md` — endpoint → Trumore screen map (cloud REST, gRPC, legacy).
+
 ## [0.2.2] - 2026-12-26
 
 ### Changed

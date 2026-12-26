@@ -39,6 +39,9 @@ name in the Trumore app, e.g. `T10X`):
 - `sensor.<model>_battery` — state of charge (%)
 - `sensor.<model>_range` — estimated range (km)
 - `sensor.<model>_battery_energy` — battery energy (kWh)
+- `sensor.<model>_cellular_data_volume` — monthly cellular data value from the
+  Smart Device screen ("Aylık Hücresel Bağlantı"); the raw endpoint payload is
+  kept in the entity attributes
 - `sensor.<model>_data_timestamp` — vehicle telemetry timestamp
 - `sensor.<model>_tire_pressure_*` — four tyre pressures (PSI)
 - `sensor.<model>_odometer` — odometer (km)
@@ -92,6 +95,14 @@ directory, restart Home Assistant, then add the "Trumore Connect" integration.
   official public API. If TOGG changes the API or the sign-in flow, the
   integration may need an update — please open an issue.
 - Credentials never leave the Home Assistant config entry storage.
+
+### Probing API endpoints
+
+`trumore_connect.api_probe` performs an authenticated, read-only GET against an
+allowlisted Togg cloud host and returns the raw JSON response. Use Developer
+Tools → Actions → **Probe Trumore API** (or the `trumore_connect.api_probe`
+service) with a `url` and optional `params`. `docs/api-map.md` maps the
+endpoints to the Trumore screens they belong to.
 
 ## Disclaimer
 

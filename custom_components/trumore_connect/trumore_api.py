@@ -15,6 +15,7 @@ from .const import (
     AUTH_BASE,
     AUTH_EXEC_ID,
     CLIENT_ID,
+    DATA_VOLUME_URL,
     REDIRECT_URI,
     REALM,
     USER_AGENT,
@@ -215,6 +216,14 @@ class TrumoreClient:
         data = await self._get_json(VEHICLE_INFO_URL, {"vin": vin})
         return data if isinstance(data, dict) else {}
 
+    async def data_volume(self, vin: str) -> Any:
+        """Monthly cellular data volume ("Aylık Hücresel Bağlantı" card)."""
+        return await self._get_json(DATA_VOLUME_URL, {"vin": vin})
+
+    async def probe_get(self, url: str, params: dict[str, Any] | None = None) -> Any:
+        """Authenticated GET for the read-only api_probe service."""
+        return await self._get_json(url, params)
+
     async def _post_json(self, url: str, body: dict[str, Any]) -> Any:
         await self.ensure_auth()
         for attempt in (1, 2):
@@ -281,6 +290,19 @@ class TrumoreClient:
                 else item.get("standartMileageLimit")
             ) or None
         return out
+
+    @staticmethod
+    def extract_data_volume(payload: Any) -> dict[str, Any]:
+        """Parse `/info/api/v1/data-volume` → `{"datavolume": <int>}` (lowercase key)."""
+        value: Any = None
+        if isinstance(payload, dict):
+            for key in ("datavolume", "dataVolume"):
+                if isinstance(payload.get(key), (int, float)) and not isinstance(payload.get(key), bool):
+                    value = payload[key]
+                    break
+        elif isinstance(payload, (int, float)) and not isinstance(payload, bool):
+            value = payload
+        return {"data_volume": value, "data_volume_raw": payload}
 
     @staticmethod
     def extract(data: dict[str, Any]) -> dict[str, Any]:
@@ -352,6 +374,7 @@ class TrumoreClient:
         ver = data.get("versionInfo") or {}
         out["software_version"] = ver.get("version") or None
         out["software_updated_on"] = ver.get("updatedOn") or None
+        out["info_data_volume"] = data.get("dataVolume")
         return out
 
     async def close(self) -> None:

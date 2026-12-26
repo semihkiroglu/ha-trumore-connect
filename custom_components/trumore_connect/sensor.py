@@ -69,6 +69,17 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         value_fn=lambda d: d.get("energy_kwh"),
     ),
     TrumoreSensorDescription(
+        key="data_volume",
+        translation_key="data_volume",
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:sim",
+        value_fn=lambda d: d.get("data_volume"),
+        attrs_fn=lambda d: {
+            "raw": d.get("data_volume_raw"),
+            "vehicle_info_data_volume": d.get("info_data_volume"),
+        },
+    ),
+    TrumoreSensorDescription(
         key="updated_on",
         translation_key="data_timestamp",
         device_class=SensorDeviceClass.TIMESTAMP,

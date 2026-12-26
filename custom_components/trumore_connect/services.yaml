@@ -1,0 +1,18 @@
+api_probe:
+  name: Probe Trumore API
+  description: >-
+    Read-only GET against an allowlisted Togg cloud host, using the integration's
+    own session token. Returns the raw JSON response; used to inspect endpoints
+    before they get dedicated entities.
+  fields:
+    url:
+      required: true
+      description: Full https URL (host must be a Togg API host).
+      example: https://tva-api.togg.cloud/info/api/v1/data-volume?vin=YOURVIN
+      selector:
+        text:
+    params:
+      required: false
+      description: Optional query parameters merged by the HTTP client.
+      selector:
+        object:

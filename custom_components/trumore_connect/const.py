@@ -10,6 +10,7 @@ AUTH_EXEC_ID = "e2532009-5929-4219-9c18-350b8f440054"  # e-mail quick-login flow
 
 VEHICLES_URL = "https://navigation-api.togg.cloud/v/api/Vehicles"
 VEHICLE_INFO_URL = "https://tva-api.togg.cloud/info/api/v3/VehicleInfo"
+DATA_VOLUME_URL = "https://tva-api.togg.cloud/info/api/v1/data-volume"
 
 # Super-app REST gateway (insurance / warranty / vin-manage family)
 WARRANTY_URL = (
@@ -17,6 +18,14 @@ WARRANTY_URL = (
 )
 
 USER_AGENT = "Mozilla/5.0 (Linux; Android 15) Chrome/131"
+
+# Hosts the read-only `api_probe` service may call. The caller supplies path/query only.
+PROBE_HOSTS = {
+    "tva-api.togg.cloud",
+    "navigation-api.togg.cloud",
+    "navigation-bff.lbs.togg.cloud",
+    "superapp-api.channels.togg.cloud",
+}
 
 CONF_VIN = "vin"
 CONF_MODEL = "model"
