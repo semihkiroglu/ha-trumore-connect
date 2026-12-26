@@ -32,6 +32,9 @@ type TrumoreConfigEntry = ConfigEntry[TrumoreCoordinator]
 
 # warranty data is effectively static; refetch once a day
 _WARRANTY_TTL = 86400.0
+# package subscriptions / appointment list change rarely; refetch every 30 minutes
+_SUBSCRIPTIONS_TTL = 1800.0
+_APPOINTMENTS_TTL = 1800.0
 
 
 def scan_interval_minutes(entry: TrumoreConfigEntry) -> int:
@@ -58,6 +61,10 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
         self.client = TrumoreClient(session, entry.data["username"], entry.data["password"])
         self._warranty: dict = {}
         self._warranty_at = 0.0
+        self._subscriptions: dict = {}
+        self._subscriptions_at = 0.0
+        self._appointments: dict = {}
+        self._appointments_at = 0.0
         # A/C target staged by the number entity, sent with the next start
         self.climate_pending_target: float | None = None
         state = entry.data.get("token_state")
@@ -79,6 +86,8 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
         data = self.client.extract(info)
         await self._async_data_volume(data)
+        await self._async_subscriptions(data)
+        await self._async_appointments(data)
         await self._async_warranty_status(data)
         await self._async_climate_status(data)
         return data
@@ -90,6 +99,36 @@ class TrumoreCoordinator(DataUpdateCoordinator[dict]):
             data.update(self.client.extract_data_volume(payload))
         except Exception as err:  # noqa: BLE001  (keep telemetry alive)
             _LOGGER.debug("data volume unavailable: %s", err)
+
+    async def _async_subscriptions(self, data: dict) -> None:
+        """Merge Digital Premium / ADAS package status (cached 30 min)."""
+        now = monotonic()
+        if self._subscriptions_at and now - self._subscriptions_at < _SUBSCRIPTIONS_TTL:
+            data.update(self._subscriptions)
+            return
+        try:
+            fields = self.client.extract_subscriptions(await self.client.subscriptions())
+        except Exception as err:  # noqa: BLE001  (keep telemetry alive)
+            _LOGGER.debug("subscriptions unavailable: %s", err)
+            return
+        self._subscriptions = fields
+        self._subscriptions_at = now
+        data.update(fields)
+
+    async def _async_appointments(self, data: dict) -> None:
+        """Merge the latest service/delivery appointment (cached 30 min)."""
+        now = monotonic()
+        if self._appointments_at and now - self._appointments_at < _APPOINTMENTS_TTL:
+            data.update(self._appointments)
+            return
+        try:
+            fields = self.client.extract_appointments(await self.client.appointments())
+        except Exception as err:  # noqa: BLE001  (keep telemetry alive)
+            _LOGGER.debug("appointments unavailable: %s", err)
+            return
+        self._appointments = fields
+        self._appointments_at = now
+        data.update(fields)
 
     async def _async_warranty_status(self, data: dict) -> None:
         """Merge warranty fields; fetched on first refresh and once a day.

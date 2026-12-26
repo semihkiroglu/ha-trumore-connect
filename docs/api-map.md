@@ -14,7 +14,7 @@ probes (26 Dec 2026). **Status** column: `used` = the integration calls it,
 | `GET /v/api/Vehicles` | navigation-api | Garage / vehicle picker (vehicle name, VIN, model, plate) | list; `isActive` marks the app's selected car, not availability — filter only `isDeleted` |
 | `GET /info/api/v3/VehicleInfo?vin=` | tva-api | Smart Device home ("Akıllı Cihazım"): battery, range, odometer, tires, temps, trips, software, warnings | `telemetry`, `lastTripInfo`, `versionInfo`, `cpdInfo`, `dataVolume`, … (used) |
 | `GET /info/api/v2/VehicleInfo?vin=` | tva-api | same telemetry, older schema (the native home widget still uses v2) | alive; Flutter moved to v3 in 2.1.28 |
-| `GET /info/api/v1/data-volume?vin=` | tva-api | "Aylık Hücresel Bağlantı" / "Monthly cell connections" card | `{"datavolume": <int>}` (used; unit to be confirmed live) |
+| `GET /info/api/v1/data-volume?vin=` | tva-api | "Aylık Hücresel Bağlantı" / "Monthly cell connections" card | `{"datavolume": <int>}` (used; live value `0` on 26 Dec 2026; v3 VehicleInfo carried no `dataVolume` for this car) |
 | `GET /info/api/v2/FriendVehicleInfo?vin=&ownerId=` | tva-api | shared digital key view (a friend's vehicle) | alive |
 | `GET /info/api/v1/DriveExperience?vin=` | ? (404 on tva/nav/superapp) | "Sürüş Deneyimi" / Driving Experience (flag `IS_TVA_DRIVING_EXPERIENCE`) | strings only; host unresolved |
 | `GET /parking/api/VehicleLocation?vin=` | navigation-api | "Akıllı Cihazım Nerede?" / Last Parked location (opens GO for navigation) | alive; payload shape not yet probed |
@@ -39,12 +39,12 @@ probes (26 Dec 2026). **Status** column: `used` = the integration calls it,
 
 | API | Host | Trumore screen / UI label | Notes |
 |---|---|---|---|
-| `GET /integration/api/v2/Package/{country}/subscriptions` | superapp-api:8443 | "Dijital Premium Paket" / "Adaptif Sürüş Paketi" cards | `PackageSubscriptionDTO` (`packageType`, `isFreeTrial`, …); `packageType` standard/trial/premium |
+| `GET /integration/api/v2/Package/{country}/subscriptions` | superapp-api:8443 | "Dijital Premium Paket" / "Adaptif Sürüş Paketi" cards | `PackageSubscriptionDTO` (`id`, `vin`, `packageType` e.g. `DSP`, `customerId`, `status` e.g. `Free Trial`, `statusCode`, `isFreeTrial`, `imageUrl`, `startDate`, `endDate`); country code must be **`tur`** (TR/tr → 400) |
 | `GET /integration/api/v1/Package/{country}/subscriptions` | superapp-api:8443 | same, older version | removed from app after 2.1.25; **alive** (401) |
 | `POST /insurance/api/v1/ExtendedWarranty/SmartDevices` | superapp-api:8443 | "Garanti" (warranty) | rows per VIN with `smartDeviceWarranties` (used) |
 | `POST /insurance/api/v1/ExtendedWarranty/Cancel`, `…/CancelBasket` | superapp-api:8443 | cancel extended warranty | removed after 2.1.18; **alive** (405 = POST only) |
-| `GET /integration/api/v1/ServiceAppointments/…` | superapp-api:8443 | "Servis Randevusu" / "Randevu Bilgileri" (new in 2.1.29): `user-vins`, `{country}`, `{country}/advisors|cities|service-points|time-slots|work-types`, `{country}/{id}/cancel|details|reschedule` | strings |
-| `/integration/api/v1/Appointments/…` | superapp-api:8443 | old appointment flow, still present alongside the new one | strings |
+| `GET /integration/api/v1/ServiceAppointments/…` | superapp-api:8443 | "Servis Randevusu" / "Randevu Bilgileri" (new in 2.1.29): `user-vins`, `{country}`, `{country}/advisors|cities|service-points|time-slots|work-types`, `{country}/{id}/cancel|details|reschedule` | `user-vins` returns the vehicle list; `{country}/work-types` returns the 4 service types; `{country}` list → 400 without extra query (unresolved) |
+| `/integration/api/v1/Appointments/…` | superapp-api:8443 | old appointment flow, still present alongside the new one | `GET /Appointments/tur` → list; fields `uuid`, `createDate`, `appointmentType{name,shortCode}`, `timeslot{startDate,endDate}`, `servicePoint{name,address}`, `appointmentStatus`, `appointmentProduct` (car has one `Delivery`/`DONE` appointment) |
 | `/vin-manage/api/v2/Vin/policyinformation`, `/vin-manage/api/v2/Vin/Request/StepComplete` | superapp? | insurance policy / VIN ownership | strings |
 | `/Vin/ServiceCards/` | ? | service cards | strings |
 | `GET /ota/v1/distributions/` | ? | "Yeni Yazılım Güncelleştirmesi" / OTA | strings |
@@ -91,6 +91,27 @@ App screens: "Dijital Anahtar" (digital key, QR invite), share key ("Anahtarı p
 Earn/Trumore Card (`/users/*`, `/earn/*`, `earn-checkout`, `network.blockchain`),
 chatbot (`chatbot.togg.cloud`), insurance quoting (`togg.sigortayeri.com`),
 payment (Paycell/Turkcell tokenization), appstore (TruStore) — omitted here.
+
+## Live probe results (26 Dec 2026, Home Assistant `api_probe`)
+
+- `GET /info/api/v1/data-volume?vin=` → 200 `{"datavolume": 0}`.
+- `GET /info/api/v3/VehicleInfo?vin=` → 200; `dataVolume` and `cpdInfo` are `null`
+  on this car; `versionInfo.version` = `2.2.0`.
+- `GET /integration/api/v2/Package/tur/subscriptions` → 200, one `DSP` package,
+  `status: "Free Trial"`, `isFreeTrial: true`, `2026-12-03` → `2027-02-03`
+  (`TR`/`tr` → 400, `tur`/`TUR` → 200).
+- `GET /integration/api/v1/Package/tur/subscriptions` → same list (v1 still live).
+- `GET /integration/api/v1/Appointments/tur` → 200, one `Delivery` / `DONE`
+  appointment at Çekmeköy Servis & Teslimat Merkezi (2026-12-03).
+- `GET /integration/api/v1/ServiceAppointments/user-vins` → 200, the vehicle row.
+- `GET /integration/api/v1/ServiceAppointments/tur/work-types` → 200, 4 types.
+- `GET /integration/api/v1/ServiceAppointments/tur` → 400 without query params.
+- `GET /integration/api/v1/Notifications/all` → 200, app notification list.
+- `GET /navigation-api…/weather/api/v1/Observation/GetCarObservation?vin=` → 400
+  (route exists; parameters unresolved).
+- `GET /navigation-api…/parking/api/VehicleLocation?vin=` → 200 `[]` (empty list
+  for this car / no parked record).
+- `GET /tva-api…/info/api/v1/DriveExperience` → 404 on tva/nav/superapp hosts.
 
 ## Unverified
 

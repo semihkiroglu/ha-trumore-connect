@@ -80,6 +80,32 @@ SENSORS: tuple[TrumoreSensorDescription, ...] = (
         },
     ),
     TrumoreSensorDescription(
+        key="digital_package_status",
+        translation_key="digital_package_status",
+        icon="mdi:package-variant-closed",
+        value_fn=lambda d: d.get("digital_package_status"),
+        attrs_fn=lambda d: {
+            "package_type": d.get("digital_package_type"),
+            "start": d.get("digital_package_start"),
+            "end": d.get("digital_package_end"),
+            "is_free_trial": d.get("digital_package_free_trial"),
+            "packages": d.get("digital_packages"),
+        },
+    ),
+    TrumoreSensorDescription(
+        key="appointment_type",
+        translation_key="appointment_type",
+        icon="mdi:calendar-clock",
+        value_fn=lambda d: d.get("appointment_type"),
+        attrs_fn=lambda d: {
+            "start": d.get("appointment_start"),
+            "end": d.get("appointment_end"),
+            "status": d.get("appointment_status"),
+            "service_point": d.get("appointment_service_point"),
+            "count": d.get("appointment_count"),
+        },
+    ),
+    TrumoreSensorDescription(
         key="updated_on",
         translation_key="data_timestamp",
         device_class=SensorDeviceClass.TIMESTAMP,

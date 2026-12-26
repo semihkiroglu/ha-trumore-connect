@@ -42,6 +42,10 @@ name in the Trumore app, e.g. `T10X`):
 - `sensor.<model>_cellular_data_volume` — monthly cellular data value from the
   Smart Device screen ("Aylık Hücresel Bağlantı"); the raw endpoint payload is
   kept in the entity attributes
+- `sensor.<model>_digital_package` — Digital Premium Package status (e.g.
+  "Free Trial"); package type, start/end dates and free-trial flag are attributes
+- `sensor.<model>_last_appointment` — latest service/delivery appointment type;
+  date, status and service point are attributes
 - `sensor.<model>_data_timestamp` — vehicle telemetry timestamp
 - `sensor.<model>_tire_pressure_*` — four tyre pressures (PSI)
 - `sensor.<model>_odometer` — odometer (km)

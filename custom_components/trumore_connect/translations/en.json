@@ -61,6 +61,12 @@
       "data_volume": {
         "name": "Cellular Data Volume"
       },
+      "digital_package_status": {
+        "name": "Digital Package"
+      },
+      "appointment_type": {
+        "name": "Last Appointment"
+      },
       "data_timestamp": {
         "name": "Data Timestamp"
       },

@@ -53,7 +53,9 @@ def _async_probe_service(hass: HomeAssistant) -> None:
             data = await loaded[0].runtime_data.client.probe_get(url, call.data.get("params"))
         except TrumoreApiError as err:
             return {"error": str(err)}
-        return {"data": data}
+        except Exception as err:  # noqa: BLE001  (report transport failures to the caller)
+            return {"error": str(err)}
+        return data
 
     hass.services.async_register(
         DOMAIN,

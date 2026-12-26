@@ -12,12 +12,14 @@ from typing import Any
 import aiohttp
 
 from .const import (
+    APPOINTMENTS_URL,
     AUTH_BASE,
     AUTH_EXEC_ID,
     CLIENT_ID,
     DATA_VOLUME_URL,
     REDIRECT_URI,
     REALM,
+    SUBSCRIPTIONS_URL,
     USER_AGENT,
     VEHICLE_INFO_URL,
     VEHICLES_URL,
@@ -220,9 +222,24 @@ class TrumoreClient:
         """Monthly cellular data volume ("Aylık Hücresel Bağlantı" card)."""
         return await self._get_json(DATA_VOLUME_URL, {"vin": vin})
 
-    async def probe_get(self, url: str, params: dict[str, Any] | None = None) -> Any:
-        """Authenticated GET for the read-only api_probe service."""
-        return await self._get_json(url, params)
+    async def probe_get(self, url: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Authenticated GET for the read-only api_probe service → {status, body}."""
+        await self.ensure_auth()
+        resp = await self._session.get(
+            url, params=params, headers={"Authorization": f"Bearer {self._access}"}
+        )
+        text = await resp.text()
+        try:
+            body: Any = json.loads(text)
+        except ValueError:
+            body = text[:2000]
+        return {"status": resp.status, "body": body}
+
+    async def subscriptions(self) -> Any:
+        return await self._get_json(SUBSCRIPTIONS_URL)
+
+    async def appointments(self) -> Any:
+        return await self._get_json(APPOINTMENTS_URL)
 
     async def _post_json(self, url: str, body: dict[str, Any]) -> Any:
         await self.ensure_auth()
@@ -303,6 +320,41 @@ class TrumoreClient:
         elif isinstance(payload, (int, float)) and not isinstance(payload, bool):
             value = payload
         return {"data_volume": value, "data_volume_raw": payload}
+
+    @staticmethod
+    def extract_subscriptions(payload: Any) -> dict[str, Any]:
+        """Parse `/integration/api/v2/Package/{country}/subscriptions` (list of packages)."""
+        rows = [row for row in payload or [] if isinstance(row, dict)] if isinstance(payload, list) else []
+        primary = rows[0] if rows else {}
+        return {
+            "digital_package_status": primary.get("status") or primary.get("statusCode"),
+            "digital_package_type": primary.get("packageType"),
+            "digital_package_start": primary.get("startDate"),
+            "digital_package_end": primary.get("endDate"),
+            "digital_package_free_trial": primary.get("isFreeTrial"),
+            "digital_packages": [
+                {key: row.get(key) for key in (
+                    "packageType", "status", "statusCode", "startDate", "endDate", "isFreeTrial"
+                )}
+                for row in rows[:5]
+            ],
+        }
+
+    @staticmethod
+    def extract_appointments(payload: Any) -> dict[str, Any]:
+        """Parse the old `/integration/api/v1/Appointments/{country}` list (latest first)."""
+        rows = [row for row in payload or [] if isinstance(row, dict)] if isinstance(payload, list) else []
+        rows.sort(key=lambda row: (row.get("timeslot") or {}).get("startDate") or "", reverse=True)
+        latest = rows[0] if rows else {}
+        timeslot = latest.get("timeslot") or {}
+        return {
+            "appointment_type": (latest.get("appointmentType") or {}).get("name"),
+            "appointment_start": timeslot.get("startDate"),
+            "appointment_end": timeslot.get("endDate"),
+            "appointment_status": (latest.get("appointmentStatus") or {}).get("name"),
+            "appointment_service_point": (latest.get("servicePoint") or {}).get("name"),
+            "appointment_count": len(rows),
+        }
 
     @staticmethod
     def extract(data: dict[str, Any]) -> dict[str, Any]:

@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 releases are tagged `vX.Y.Z`.
 
+## [0.3.1] - 2026-12-26
+
+### Added
+- `sensor.<model>_digital_package` — Digital Premium Package / ADAS
+  subscription status from `/integration/api/v1|v2/Package/{country}/subscriptions`
+  (package type, start/end, free-trial flag as attributes).
+- `sensor.<model>_last_appointment` — latest service/delivery appointment from
+  `/integration/api/v1/Appointments/{country}` (date, status, service point as
+  attributes). Both lists are cached 30 minutes.
+- `api_probe` now returns `{status, body}` (non-200 responses included) instead
+  of raising on HTTP errors.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added
